@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI MART PROMPT GENERATOR</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- This block contains all the styling for the application -->
+    <style>
+        /*
+         * AI MART PROMPT GENERATOR - STYLESHEET
+         * Version: 5.0 (Redesign & Tutorial Update)
+         * Description: An elegant, responsive design for a prompt generator.
+         * This version uses a local JS database and features an onboarding tutorial.
+        */
+
+        /* ---------------------------------- */
+        /* --- 1. CSS Custom Properties   --- */
+        /* ---------------------------------- */
+        :root {
+            --color-background: #FDFBF6;
+            --color-surface: #FFFFFF;
+            --color-border: #EAE6D7;
+            --color-border-hover: #D4AF37;
+            --color-text-primary: #1a1a1a;
+            --color-text-secondary: #5c5c5c;
+            --color-text-placeholder: #a0a0a0;
+            --color-accent: #B8860B; /* Darker Gold */
+            --color-accent-hover: #D4AF37; /* Lighter Gold */
+            --color-accent-glow: rgba(212, 175, 55, 0.2);
+            --color-success: #28a745;
+
+            --font-family-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-size-base: 16px;
+            
+            --border-radius-sm: 6px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 18px;
+
+            --shadow-sm: 0 4px 15px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.1);
+            --shadow-glow: 0 0 20px var(--color-accent-glow);
+            
+            --transition-speed-fast: 0.2s;
+            --transition-speed-normal: 0.3s;
+            --transition-timing-function: ease-in-out;
+        }
+
+        /* ---------------------------------- */
+        /* --- 2. Base & Reset Styles     --- */
+        /* ---------------------------------- */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: var(--font-size-base);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family-main);
+            background-color: var(--color-background);
+            color: var(--color-text-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 50px 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* ---------------------------------- */
+        /* --- 3. Main Layout & Container --- */
+        /* ---------------------------------- */
+        .main-container {
+            width: 100%;
+            max-width: 1200px; /* Wider for two columns */
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            animation: fade-in-up 0.8s var(--transition-timing-function) forwards;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .panel {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-lg);
+            padding: 30px 35px;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-speed-normal);
+            position: relative; /* For tutorial highlighting */
+        }
+        
+        /* ---------------------------------- */
+        /* --- 4. Header & Typography     --- */
+        /* ---------------------------------- */
+        .studio-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .studio-header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: var(--color-text-primary);
+            margin-bottom: 10px;
+        }
+
+        .studio-header p {
+            font-size: 1.1rem;
+            color: var(--color-text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 20px;
+        }
+
+        .panel-header .step-counter {
+            width: 35px;
+            height: 35px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background-color: var(--color-accent);
+            border: 1px solid var(--color-accent);
+            color: var(--color-surface);
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .panel-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--color-text-primary);
+        }
+        
+        /* ---------------------------------- */
+        /* --- 5. Theme Showcase          --- */
+        /* ---------------------------------- */
+        .themes-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .theme-card {
+            aspect-ratio: 1 / 1;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            transition: all var(--transition-speed-normal) var(--transition-timing-function);
+            position: relative;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            padding: 15px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .theme-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 50%);
+            transition: background var(--transition-speed-normal);
+        }
+        
+        .theme-card:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-md);
+        }
+
+        .theme-card:hover::after {
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 70%);
+        }
+        
+        .theme-card span {
+            z-index: 1;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* ---------------------------------- */
+        /* --- 6. Output Panel            --- */
+        /* ---------------------------------- */
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+        
+        #prompt-output {
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-md);
+            padding: 20px;
+            min-height: 100%;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Menlo', 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+            transition: all var(--transition-speed-normal);
+            line-height: 1.7;
+        }
+        
+        #prompt-output strong {
+            color: var(--color-text-primary);
+        }
+
+        .placeholder-text {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 400px;
+            font-weight: 500;
+            color: var(--color-text-placeholder);
+        }
+
+        #copy-btn {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--color-accent);
+            background-color: var(--color-accent);
+            color: #fff;
+            border-radius: var(--border-radius-sm);
+            transition: all var(--transition-speed-fast);
+            white-space: nowrap;
+        }
+
+        #copy-btn:hover {
+            background-color: var(--color-accent-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+        
+        #copy-btn.copied {
+            background-color: var(--color-success);
+            border-color: var(--color-success);
+        }
+        
+        #copy-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background-color: var(--color-border);
+            border-color: var(--color-border);
+            color: var(--color-text-placeholder);
+            box-shadow: none;
+            transform: none;
+        }
+        
+        /* ---------------------------------- */
+        /* --- 7. Onboarding Tutorial     --- */
+        /* ---------------------------------- */
+        .tutorial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(253, 251, 246, 0.5); /* Light background */
+            z-index: 999;
+            display: none; 
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            animation: fade-in-up 0.5s var(--transition-timing-function) forwards;
+        }
+        
+        .tutorial-overlay.visible {
+            display: flex;
+        }
+        
+        .tutorial-modal {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-lg);
+            padding: 30px 35px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-md);
+            transform: translateY(0);
+            transition: transform var(--transition-speed-normal);
+        }
+        
+        .tutorial-modal h2 { color: var(--color-text-primary); }
+        .tutorial-modal p { color: var(--color-text-secondary); line-height: 1.7; margin-bottom: 25px; }
+
+        .tutorial-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .tutorial-btn { padding: 10px 20px; font-weight: 600; border-radius: var(--border-radius-sm); cursor: pointer; transition: all var(--transition-speed-fast); }
+        #tutorial-next-btn { background-color: var(--color-accent); border: 1px solid var(--color-accent); color: #fff; }
+        #tutorial-next-btn:hover { background-color: var(--color-accent-hover); }
+        #tutorial-skip-btn { background-color: transparent; border: none; color: var(--color-text-secondary); }
+        #tutorial-skip-btn:hover { color: var(--color-text-primary); }
+
+        .highlight-overlay {
+            box-shadow: 0 0 0 9999px rgba(253, 251, 246, 0.8); /* Light overlay */
+            z-index: 1000;
+            position: relative;
+            border: 2px solid var(--color-accent);
+            border-radius: var(--border-radius-lg);
+        }
+        
+        /* ---------------------------------- */
+        /* --- 8. Footer                  --- */
+        /* ---------------------------------- */
+        .studio-footer { margin-top: 50px; text-align: center; color: var(--color-text-placeholder); font-size: 0.9rem; }
+        .studio-footer a { color: var(--color-text-secondary); text-decoration: none; font-weight: 500; transition: color var(--transition-speed-normal); }
+        .studio-footer a:hover { color: var(--color-accent); }
+        
+        /* ---------------------------------- */
+        /* --- 9. Keyframe Animations     --- */
+        /* ---------------------------------- */
+        @keyframes fade-in-up { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes background-pan { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+        @keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
+
+        /* ---------------------------------- */
+        /* --- 10. Responsive Media Queries --- */
+        /* ---------------------------------- */
+        @media (max-width: 900px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 30px 15px; }
+            .main-container { gap: 30px; }
+            .studio-header h1 { font-size: 2rem; }
+            .studio-header p { font-size: 1rem; }
+            .panel { padding: 25px 20px; }
+            .panel-header { padding-bottom: 15px; margin-bottom: 20px; }
+            .panel-header h2 { font-size: 1.25rem; }
+            .output-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+            #copy-btn { width: 100%; text-align: center; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Onboarding Tutorial Modal -->
+    <div class="tutorial-overlay" id="tutorial-overlay">
+        <div class="tutorial-modal" id="tutorial-modal">
+            <h2 id="tutorial-title">Welcome to AI MART!</h2>
+            <p id="tutorial-text">Let's quickly walk you through how to generate a prompt. It's just two simple steps.</p>
+            <div class="tutorial-buttons">
+                <button id="tutorial-skip-btn" class="tutorial-btn">Skip</button>
+                <button id="tutorial-next-btn" class="tutorial-btn">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main container for the application layout -->
+    <div class="main-container">
+
+        <!-- Header Section -->
+        <header class="studio-header">
+            <h1>AI MART PROMPT GENERATOR</h1>
+            <p>Your personal art director. Select a theme and instantly generate a unique, photorealistic prompt for your next masterpiece.</p>
+        </header>
+
+        <main class="content-grid">
+            <!-- Left Column: Theme Selection -->
+            <section class="panel" id="themes-panel">
+                <div class="panel-header">
+                    <div class="step-counter">1</div>
+                    <h2>Select a Theme</h2>
+                </div>
+                <div class="themes-showcase">
+                    <!-- Theme cards are dynamically inserted here by JavaScript -->
+                </div>
+            </section>
+            
+            <!-- Right Column: Output -->
+            <section class="panel" id="output-panel">
+                <div class="output-header">
+                    <div id="output-panel-title" class="panel-header" style="margin-bottom: 0; padding-bottom: 0; border: none;">
+                        <div class="step-counter">2</div>
+                        <h2>Generated Prompt</h2>
+                    </div>
+                    <button id="copy-btn" disabled>Copy</button>
+                </div>
+                <div id="prompt-output">
+                    <div class="placeholder-text"><p>Select a theme to begin...</p></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer Section -->
+        <footer class="studio-footer">
+            <p>&copy; 2024 AI MART. Powered by local prompt database.</p>
+        </footer>
+    </div>
+
+    <script type="module">
+        /**
+         * AI MART PROMPT GENERATOR - CLIENT-SIDE SCRIPT
+         * Version: 5.0 (Redesign & Tutorial Update)
+         * Description: Handles theme selection, random prompt generation, and an onboarding tutorial.
+         */
+
+        import { promptDatabase } from './prompt.js';
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Element References ---
+            const themesPanel = document.getElementById('themes-panel');
+            const outputPanel = document.getElementById('output-panel');
+            const themesShowcase = document.querySelector('.themes-showcase');
+            const promptOutput = document.getElementById('prompt-output');
+            const copyButton = document.getElementById('copy-btn');
+            
+            // Tutorial Elements
+            const tutorialOverlay = document.getElementById('tutorial-overlay');
+            const tutorialModal = document.getElementById('tutorial-modal');
+            const tutorialTitle = document.getElementById('tutorial-title');
+            const tutorialText = document.getElementById('tutorial-text');
+            const tutorialNextBtn = document.getElementById('tutorial-next-btn');
+            const tutorialSkipBtn = document.getElementById('tutorial-skip-btn');
+
+            let currentTutorialStep = 0;
+
+            // --- Onboarding Tutorial Logic ---
+            const tutorialSteps = [
+                {
+                    title: "Welcome to the Prompt Generator!",
+                    text: "This quick tour will show you how to create the perfect prompt in seconds.",
+                    element: null 
+                },
+                {
+                    title: "Step 1: Select a Theme",
+                    text: "First, choose a category that matches the vibe you're going for. Click any card to get started.",
+                    element: themesPanel
+                },
+                {
+                    title: "Step 2: Get Your Prompt",
+                    text: "Your unique, randomly generated prompt will appear here. You can then copy it for use in your favorite AI image generator.",
+                    element: outputPanel
+                }
+            ];
+
+            function showTutorial() {
+                tutorialOverlay.classList.add('visible');
+                updateTutorialStep();
+            }
+
+            function hideTutorial() {
+                tutorialOverlay.classList.remove('visible');
+                document.querySelector('.highlight-overlay')?.classList.remove('highlight-overlay');
+                localStorage.setItem('tutorialCompleted', 'true');
+            }
+
+            function updateTutorialStep() {
+                document.querySelector('.highlight-overlay')?.classList.remove('highlight-overlay');
+                const step = tutorialSteps[currentTutorialStep];
+                tutorialTitle.textContent = step.title;
+                tutorialText.textContent = step.text;
+
+                if (step.element) {
+                    step.element.classList.add('highlight-overlay');
+                     // Move modal relative to the highlighted element for better context
+                    const targetRect = step.element.getBoundingClientRect();
+                    tutorialModal.style.position = 'fixed';
+                    tutorialModal.style.top = `${targetRect.bottom + 20}px`;
+                    
+                    // Adjust if it goes off-screen
+                    if (targetRect.bottom + tutorialModal.offsetHeight + 20 > window.innerHeight) {
+                         tutorialModal.style.top = `${targetRect.top - tutorialModal.offsetHeight - 20}px`;
+                    }
+
+                } else {
+                     tutorialModal.style.position = 'relative';
+                     tutorialModal.style.top = 'auto';
+                }
+
+                tutorialNextBtn.textContent = (currentTutorialStep === tutorialSteps.length - 1) ? 'Finish' : 'Next';
+            }
+
+            tutorialNextBtn.addEventListener('click', () => {
+                currentTutorialStep++;
+                if (currentTutorialStep >= tutorialSteps.length) {
+                    hideTutorial();
+                } else {
+                    updateTutorialStep();
+                }
+            });
+
+            tutorialSkipBtn.addEventListener('click', hideTutorial);
+            
+
+            // --- Dynamic Theme Card Population ---
+            function populateThemeCards() {
+                const themes = Object.keys(promptDatabase);
+                // Placeholder images for themes
+                const themeImages = {
+                    "Portraits & Headshots": "image1.png",
+                    "Fashion & Style": "image2.png",
+                    "Lifestyle & Aesthetic": "image3.png",
+                    "Nature & Outdoors": "image4.png"
+                };
+                themesShowcase.innerHTML = ''; 
+
+                themes.forEach(theme => {
+                    const card = document.createElement('div');
+                    card.className = 'theme-card';
+                    card.dataset.theme = theme;
+                    // Use a fallback image if a theme-specific one isn't defined
+                    const imageUrl = themeImages[theme] || 'https://placehold.co/400x300/1a1a1a/FFFFFF?text=Theme';
+                    card.style.backgroundImage = `url('${imageUrl}')`;
+                    card.innerHTML = `<span>${theme}</span>`;
+                    themesShowcase.appendChild(card);
+                });
+
+                addThemeCardListeners();
+            }
+            
+            // --- Event Listeners ---
+            function addThemeCardListeners() {
+                const themeCards = document.querySelectorAll('.theme-card');
+                themeCards.forEach(card => {
+                    card.addEventListener('click', () => {
+                        const selectedTheme = card.dataset.theme;
+                        generateRandomPrompt(selectedTheme);
+                    });
+                });
+            }
+            
+            copyButton.addEventListener('click', () => {
+                const textToCopy = promptOutput.textContent;
+                if (!textToCopy || copyButton.disabled) return;
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    copyButton.textContent = 'Copied!';
+                    copyButton.classList.add('copied');
+                    setTimeout(() => { copyButton.textContent = 'Copy'; copyButton.classList.remove('copied'); }, 2000);
+                }).catch(err => console.error('Failed to copy: ', err));
+            });
+
+            // --- Core Functions ---
+            function getRandomItem(arr) {
+                if (!arr || arr.length === 0) return "[No snippets available for this category]";
+                return arr[Math.floor(Math.random() * arr.length)];
+            }
+            
+            function generateRandomPrompt(theme) {
+                const themeData = promptDatabase[theme];
+                if (!themeData) {
+                    promptOutput.innerHTML = `<p style="color: var(--color-error);">Error: Theme "${theme}" not found in the database.</p>`;
+                    return;
+                }
+                
+                const randomDetails = {
+                    outfit: getRandomItem(themeData.outfit),
+                    pose: getRandomItem(themeData.pose),
+                    background: getRandomItem(themeData.background),
+                    lighting: getRandomItem(themeData.lighting)
+                };
+
+                const finalPrompt = assembleFinalPrompt(randomDetails);
+                const formattedPrompt = finalPrompt.replace(/(Outfit:|Pose:|Background:|Lighting:|--negative prompt:)/g, '<strong>$1</strong>');
+                
+                promptOutput.innerHTML = formattedPrompt;
+                copyButton.disabled = false;
+            }
+            
+            function assembleFinalPrompt(details) {
+                const staticHeader = `8K ultra-realistic studio portrait, single headshot only, no text, no watermark, soft lighting.`;
+                const staticNegativePrompt = `--negative prompt: blurry, low quality, pixelated, overexposed, underexposed, extra limbs, duplicate faces, distorted features, unnatural skin, cartoon, CGI, 3D render, doll-like, mutated hands, missing fingers, text, watermark, collage, cropped head, bad anatomy, asymmetrical eyes, cross-eyed, oversharpened`;
+                return `${staticHeader}\n\nOutfit: ${details.outfit}\nPose: ${details.pose}\nBackground: ${details.background}\nLighting: ${details.lighting}\n\n${staticNegativePrompt}`;
+            }
+
+            // --- Initial Application Load ---
+            populateThemeCards();
+
+            if (localStorage.getItem('tutorialCompleted') !== 'true') {
+                showTutorial();
+            }
+        });
+    </script>
+</body>
+</html>
+
