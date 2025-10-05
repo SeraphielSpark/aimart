@@ -428,11 +428,19 @@
                     <div class="placeholder-text"><p>Select a theme to begin...</p></div>
                 </div>
             </section>
+
+            <section class="panel" >
+                <div class="panel-header">
+                    <div class="step-counter">3</div>
+                    <h2>Paste The Generated Prompt In Your Favourite AI Image Generator </h2>
+                </div>
+                
+            </section>
         </main>
 
         <!-- Footer Section -->
         <footer class="studio-footer">
-            <p>&copy; 2025 AI MART. Powered by AI MART INTELLIGENCE & GOOGLE INTELLIGENCE .</p>
+            <p>&copy; 2024 AI MART. Powered by local prompt database.</p>
         </footer>
     </div>
 
@@ -446,7 +454,7 @@
         import { promptDatabase } from './prompt.js';
 
         document.addEventListener('DOMContentLoaded', () => {
-
+            
             // --- Element References ---
             const themesPanel = document.getElementById('themes-panel');
             const outputPanel = document.getElementById('output-panel');
@@ -474,13 +482,18 @@
                 {
                     title: "Step 1: Select a Theme",
                     text: "First, choose a category that matches the vibe you're going for. Click any card to get started.",
-                    element: themesPanel
+                    element: null
                 },
                 {
                     title: "Step 2: Get Your Prompt",
                     text: "Your unique, randomly generated prompt will appear here. You can then copy it for use in your favorite AI image generator.",
-                    element: outputPanel
-                }
+                    element: null
+                },
+                                {
+                    title: "Step 3: Paste Your Prompt In Your Favourite AI Image Genrator",
+                    text: "Paste it in your favorite AI image generator.",
+                    element: null
+                },
             ];
 
             function showTutorial() {
@@ -509,7 +522,7 @@
                     
                     // Adjust if it goes off-screen
                     if (targetRect.bottom + tutorialModal.offsetHeight + 20 > window.innerHeight) {
-                         tutorialModal.style.top = `${targetRect.top - tutorialModal.offsetHeight - 20}px`;
+                         tutorialModal.style.top = `${targetRect.top - tutorialModal.offsetHeight - 60}px`;
                     }
 
                 } else {
@@ -608,16 +621,20 @@
             
             function assembleFinalPrompt(details) {
                 const staticHeader = `8K ultra-realistic studio portrait, single headshot only, no text, no watermark, soft lighting.`;
+                const stepalign1 = `Analyse every pixel of the uploaded photo — face shape, bone structure, forehead, brow ridge, eye distance, nose bridge, lip volume, jaw angle, chin, ear position, neck length, skin tone, weight, hairline, hair texture, moles, scars, expression lines.`
+                const stepalign2 = `Re-create that exact individual — do NOT idealise, do NOT replace, do NOT morph.`
+                const stepalign3 =`Output only the person from the uploaded image — same identity, same proportions.`
                 const staticNegativePrompt = `--negative prompt: blurry, low quality, pixelated, overexposed, underexposed, extra limbs, duplicate faces, distorted features, unnatural skin, cartoon, CGI, 3D render, doll-like, mutated hands, missing fingers, text, watermark, collage, cropped head, bad anatomy, asymmetrical eyes, cross-eyed, oversharpened`;
-                return `${staticHeader}\n\nOutfit: ${details.outfit}\nPose: ${details.pose}\nBackground: ${details.background}\nLighting: ${details.lighting}\n\n${staticNegativePrompt}`;
+                return `${staticHeader}\n\nSTEP 1: ${stepalign1}\n\nSTEP 2: ${stepalign2}\n\nSTEP 3: ${stepalign3}\n\nOutfit: ${details.outfit}\nPose: ${details.pose}\nBackground: ${details.background}\nLighting: ${details.lighting}\n\n${staticNegativePrompt}`;
             }
 
             // --- Initial Application Load ---
             populateThemeCards();
 
-            if (localStorage.getItem('tutorialCompleted') !== 'true') {
-                showTutorial();
-            }
+           // if (localStorage.getItem('tutorialCompleted') !== 'true') {
+             //   showTutorial();
+            //}
+            showTutorial()
         });
     </script>
 </body>
